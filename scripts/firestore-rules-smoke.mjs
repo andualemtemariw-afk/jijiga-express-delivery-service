@@ -642,6 +642,16 @@ async function main() {
   }
   console.log('PASS verified allow-listed admin profile can read order without custom claims');
 
+  await adminDb.doc(`users/${users.admin.uid}`).update({ role: 'customer' });
+  await expectDenied('allow-listed customer role cannot read another customer order as admin', async () => {
+    await getDoc(doc(admin.db, 'orders', validOrder.id));
+  });
+  await adminDb.doc(`users/${users.admin.uid}`).update({ role: 'admin', active: false });
+  await expectDenied('inactive allow-listed admin cannot read another customer order', async () => {
+    await getDoc(doc(admin.db, 'orders', validOrder.id));
+  });
+  await adminDb.doc(`users/${users.admin.uid}`).update({ active: true });
+
   const unverifiedAdmin = await clientFor('unverified-admin');
   const nonallowlistedAdmin = await clientFor('nonallowlisted-admin');
   await expectDenied('admin account with unverified email cannot read another customer order', async () => {
