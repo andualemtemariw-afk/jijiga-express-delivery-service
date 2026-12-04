@@ -22,6 +22,7 @@ service cloud.firestore {
 
     function isAllowlistedAdminEmail() {
       return signedIn()
+        && request.auth.token.email_verified == true
         && request.auth.token.email in [
           'andualemawraris4@gmail.com',
           'andualemawraris104@gmail.com',
@@ -32,11 +33,9 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && isAllowlistedAdminEmail()
-        && (
-          !exists(/databases/$(database)/documents/users/$(request.auth.uid))
-          || !('active' in currentUser().data)
-          || currentUser().data.active == true
-        );
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && currentUser().data.role == 'admin'
+        && currentUser().data.active == true;
     }
 
     function isCustomer() {
